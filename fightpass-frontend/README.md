@@ -29,7 +29,7 @@ O build copia os arquivos estaticos para `dist` e gera `dist/js/config.js` com a
 
 1. Crie um novo projeto na Vercel a partir do repositorio.
 2. Em Root Directory, selecione `fightpass-frontend`.
-3. Adicione `FIGHTPASS_API_BASE_URL` com a URL da API no Railway terminando em `/api`.
+3. Adicione `FIGHTPASS_API_BASE_URL` com a URL da API no Render terminando em `/api`.
 4. Faça o deploy.
 
 O arquivo `vercel.json` ja define `npm run build` e `dist`.
@@ -38,7 +38,7 @@ O arquivo `vercel.json` ja define `npm run build` e `dist`.
 
 1. Crie um novo site na Netlify a partir do repositorio.
 2. Em Base directory, selecione `fightpass-frontend`.
-3. Adicione `FIGHTPASS_API_BASE_URL` com a URL da API no Railway terminando em `/api`.
+3. Adicione `FIGHTPASS_API_BASE_URL` com a URL da API no Render terminando em `/api`.
 4. Faça o deploy.
 
 O arquivo `netlify.toml` ja define `npm run build` e `dist`.

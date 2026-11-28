@@ -42,7 +42,7 @@
           <td>${method}</td>
           <td>${money(p.amount_cents)}</td>
           <td><span class="tag ${css}">${html(label)}</span></td>
-          <td>${p.status === "paid" ? `<a href="comprovante?id=${p.id}">Comprovante</a>` : ""}</td>
+          <td>${p.status === "paid" ? `<a href="comprovante.html?id=${p.id}">Comprovante</a>` : ""}</td>
         </tr>`;
       }).join("") : `<tr><td colspan="6" class="muted-note">Você ainda não fez nenhum pagamento. <a href="planos.html">Ver planos</a></td></tr>`;
     } catch (error) {

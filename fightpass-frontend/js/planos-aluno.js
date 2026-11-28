@@ -376,7 +376,7 @@
           <p>${html(selected.plan.name)} &middot; ${money(totalCents())} &middot; ${html(METHOD_NAMES[method] || method)}</p>
           ${receipt ? `<p class="muted-note">Protocolo: <strong>${html(receipt.receipt_code)}</strong></p>` : ""}
           <div class="button-row" style="justify-content:center;margin-top:16px;">
-            <a class="btn-primary" style="width:auto;padding:12px 24px;display:inline-block;" href="comprovante?id=${paymentId}">Ver comprovante</a>
+            <a class="btn-primary" style="width:auto;padding:12px 24px;display:inline-block;" href="comprovante.html?id=${paymentId}">Ver comprovante</a>
             <a class="btn-secondary" style="width:auto;padding:12px 24px;display:inline-block;" href="${isAcademy ? "gestao.html" : "agendar.html"}">${isAcademy ? "Ir para a gestão" : "Agendar uma aula"}</a>
           </div>
         </div>`;

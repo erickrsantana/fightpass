@@ -3,7 +3,6 @@
 O **FightPass** é uma plataforma acadêmica desenvolvida como Trabalho de Conclusão de Curso, voltada para a gestão de academias, alunos, aulas e check-ins em instituições de artes marciais.
 
 A aplicação permite que alunos encontrem academias, realizem agendamentos de aulas, façam check-in por token ou QR Code e acompanhem suas informações dentro da plataforma. Também oferece recursos administrativos para gestores e instrutores acompanharem alunos, turmas, avaliações, planos e dados gerenciais.
-a
 ## Tecnologias Utilizadas
 
 O projeto foi desenvolvido utilizando as seguintes tecnologias:
@@ -15,8 +14,18 @@ O projeto foi desenvolvido utilizando as seguintes tecnologias:
 * **JWT**: autenticação de usuários por token.
 * **npm**: gerenciamento de dependências.
 * **Git e GitHub**: versionamento e hospedagem do código-fonte.
-* **Vercel ou Netlify**: opções de deploy para o frontend.
-* **Railway**: opção de deploy para o backend.
+* **Vercel**: hospedagem do frontend.
+* **Render**: hospedagem do backend (API).
+* **Aiven**: banco de dados MySQL em nuvem.
+* **Mercado Pago (Checkout Pro)**: pagamento online, quando ativado.
+* **hCaptcha**: verificação "Sou humano" em cadastro, login e recuperação de senha.
+* **Brevo**: envio de e-mails (código de verificação e recuperação de senha).
+
+## Aplicação no Ar
+
+* Frontend (Vercel): https://fightpassfinal.vercel.app
+* API (Render): URL pública configurada na variável `FIGHTPASS_API_BASE_URL` do frontend, terminando em `/api`.
+* Banco de dados: MySQL no Aiven.
 
 ## Estrutura do Projeto
 
@@ -73,16 +82,20 @@ PORT=3000
 NODE_ENV=development
 APP_NAME=FightPass API
 APP_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5500
+CORS_ORIGINS=http://localhost:5500
 
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=fightpass
 DB_USER=root
 DB_PASSWORD=
+DB_SSL=false
 
 JWT_SECRET=change-this-secret
 JWT_EXPIRES_IN=8h
 
+BREVO_API_KEY=
 SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
 SMTP_SECURE=false
@@ -90,6 +103,14 @@ SMTP_USER=
 SMTP_PASS=
 EMAIL_FROM=FightPass <seu-email-verificado@exemplo.com>
 PASSWORD_RESET_URL=http://127.0.0.1:5500/fightpass-frontend/redefinir-senha.html
+
+HCAPTCHA_SITEKEY=
+HCAPTCHA_SECRET=
+
+PAYMENTS_MODE=simulation
+MERCADOPAGO_ACCESS_TOKEN=
+MERCADOPAGO_WEBHOOK_SECRET=
+API_PUBLIC_URL=http://localhost:3000
 
 CHECKIN_TOKEN_TTL_SECONDS=45
 BOOKING_CANCELLATION_LIMIT_HOURS=2
@@ -149,31 +170,60 @@ Caso seja necessário configurar manualmente a URL da API, utilize:
 localStorage.setItem("fightpass.apiBaseUrl", "http://localhost:3000/api")
 ```
 
-## Deploy
+## Deploy (Implantação)
 
-Para realizar o deploy do frontend, é possível utilizar plataformas como **Vercel** ou **Netlify**.
+O sistema roda em três serviços: banco no **Aiven**, API no **Render** e frontend na **Vercel**. A ordem abaixo deve ser seguida.
 
-Use a pasta `fightpass-frontend` como raiz do projeto e configure a variável:
+### 1. Banco de dados (Aiven)
+
+1. Crie um serviço MySQL no Aiven e anote host, porta, nome do banco, usuário e senha.
+2. Rode as migrações e, se quiser dados de demonstração, o seed, com as variáveis do banco configuradas (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` e `DB_SSL=true`):
+
+```bash
+cd fightpass-backend
+npm install
+npm run migrate
+npm run seed
+```
+
+3. Para criar o administrador da plataforma, defina `ADMIN_EMAIL`, `ADMIN_PASSWORD` e `ADMIN_NAME` e rode:
+
+```bash
+node scripts/create-platform-admin.js
+```
+
+### 2. API (Render)
+
+Crie um *Web Service* apontando para este repositório, com raiz em `fightpass-backend`, comando de build `npm install` e comando de início `npm start`. Configure as variáveis de ambiente:
+
+| Variável | Para que serve |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `JWT_SECRET` | segredo aleatório com pelo menos 32 caracteres (a API não sobe em produção sem ele) |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL` | conexão com o MySQL do Aiven (`DB_SSL=true`) |
+| `CORS_ORIGINS` | endereço do frontend, por exemplo `https://fightpassfinal.vercel.app` |
+| `FRONTEND_URL` | endereço do frontend (usado nos links dos e-mails) |
+| `PASSWORD_RESET_URL` | endereço da página `redefinir-senha.html` publicada |
+| `BREVO_API_KEY`, `EMAIL_FROM` | envio dos e-mails de verificação e de recuperação de senha |
+| `HCAPTCHA_SITEKEY`, `HCAPTCHA_SECRET` | verificação "Sou humano" (ativa quando as duas existem) |
+| `PAYMENTS_MODE` | `simulation` (pagamento fictício) ou `gateway` (Mercado Pago) |
+| `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`, `API_PUBLIC_URL` | usados só com `PAYMENTS_MODE=gateway`; `API_PUBLIC_URL` é a URL pública da API no Render |
+
+Para conferir se a API subiu, acesse `https://SUA-API.onrender.com/api/health`.
+
+### 3. Frontend (Vercel)
+
+Importe o repositório na Vercel com a raiz na pasta do projeto (o `vercel.json` já define o build e a pasta de saída `fightpass-frontend/dist`) e configure a variável:
 
 ```text
 FIGHTPASS_API_BASE_URL
 ```
 
-Essa variável deve receber a URL pública do backend hospedado no Railway, terminando em `/api`.
+Ela deve receber a URL pública da API no Render, terminando em `/api`, por exemplo `https://sua-api-fightpass.onrender.com/api`. O build falha na Vercel se ela não estiver definida. Os cabeçalhos de segurança do frontend (CSP, HSTS e outros) ficam em `fightpass-frontend/vercel.json`.
 
-Exemplo:
+### 4. Pagamento online (opcional)
 
-```text
-https://sua-api-fightpass.up.railway.app/api
-```
-
-Após isso, publique o diretório `dist` gerado pelo comando:
-
-```powershell
-npm run build
-```
-
-O backend pode ser publicado em plataformas como **Railway**, desde que as variáveis de ambiente sejam configuradas corretamente.
+Com `PAYMENTS_MODE=simulation`, os pagamentos por Pix, boleto e cartão são fictícios. Para cobrar de verdade pelo Mercado Pago, use `PAYMENTS_MODE=gateway`, informe o token de acesso e cadastre no painel do Mercado Pago o webhook `https://SUA-API.onrender.com/api/payments/webhook/mercadopago` para o evento "Pagamentos". O cartão e o Pix são digitados na página do Mercado Pago e nunca passam pelo servidor do FightPass. O guia completo está em `docs/GUIA_SEGURANCA_PAGAMENTO_ACESSIBILIDADE.md`.
 
 ## Usuários de Demonstração
 
@@ -317,13 +367,16 @@ POST /api/checkin/confirm
 GET /api/checkin/history
 ```
 
-### Planos e Pagamentos Fictícios
+### Planos e Pagamentos
 
 ```text
 GET /api/plans
 GET /api/access/me
 POST /api/payments/simulate
 POST /api/payments/:id/confirm
+GET /api/payments/mine
+GET /api/payments/:id/receipt
+POST /api/payments/webhook/mercadopago
 ```
 
 ### Avaliações
@@ -344,7 +397,7 @@ GET /api/dashboard/institution/:id
 
 ## Recuperação de Senha
 
-Para utilizar o envio real de e-mails de recuperação de senha, configure as variáveis SMTP no arquivo `.env`.
+Os e-mails do sistema (recuperação de senha e código de verificação de 6 números enviado no cadastro e a cada login) são enviados pelo Brevo. Em hospedagem que bloqueia SMTP, como o plano gratuito do Render, use a chave de API (`BREVO_API_KEY`); em ambiente local, também funcionam as variáveis SMTP abaixo.
 
 Exemplo com Brevo:
 
