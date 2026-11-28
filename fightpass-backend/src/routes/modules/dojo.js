@@ -2,6 +2,7 @@ const express = require("express");
 const { body, param, query } = require("express-validator");
 const db = require("../../database/connection");
 const { asyncHandler, success, created, validateRequest, auth, ApiError, hashPassword } = require("../../lib/http");
+const { noProfanity } = require("../../lib/profanity");
 const { ensureInstitutionAccess, auditLog } = require("../../lib/business");
 const { onlyDigits, isValidCpf } = require("../../lib/access");
 const {
@@ -266,7 +267,7 @@ router.post(
   auth(["institution_admin"]),
   [
     body("institutionId").isInt({ min: 1 }).withMessage("Instituição inválida"),
-    body("name").trim().isLength({ min: 3, max: 150 }).withMessage("Informe o nome do instrutor"),
+    body("name").trim().isLength({ min: 3, max: 150 }).withMessage("Informe o nome do instrutor").bail().custom(noProfanity),
     body("email").trim().isEmail().withMessage("E-mail inválido").normalizeEmail({ gmail_remove_subaddress: false }),
     body("document").trim().custom((value) => isValidCpf(value)).withMessage("CPF inválido"),
     body("phone").optional({ checkFalsy: true }).trim().isLength({ min: 10, max: 20 }).withMessage("Telefone inválido"),

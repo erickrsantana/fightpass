@@ -1,8 +1,11 @@
 const db = require("../database/connection");
 const { ApiError } = require("../lib/http");
 
+// Contato do encarregado de dados (DPO) e canal geral de atendimento.
+const CONTACT_EMAIL = "erick.meiji2004@gmail.com";
+
 const CURRENT_TERMS = {
-  version: "terms_v5",
+  version: "terms_v6",
   title: "Termos de Uso e Política de Privacidade do FightPass",
   summary: "Leia com atenção. Ao aceitar, você declara estar ciente das condições de utilização da plataforma e do tratamento dos seus dados pessoais.",
   sections: [
@@ -24,23 +27,23 @@ const CURRENT_TERMS = {
     },
     {
       title: "5. Responsabilidade das instituições",
-      text: "As instituições são responsáveis pelas informações que cadastram (horários, vagas, modalidades e endereço), pela condução das aulas, cujos horários só podem ser cadastrados entre 07h e 22h, pela qualificação de seus instrutores e pela segurança do ambiente de treino. O FightPass não presta serviços de treinamento."
+      text: "As instituições são responsáveis pelas informações que cadastram (horários, vagas, modalidades e endereço), pela condução das aulas, cujos horários só podem ser cadastrados entre 07h e 22h, pela qualificação de seus instrutores e pela segurança do ambiente de treino. O FightPass é apenas um intermediário entre alunos e academias: não presta serviços de treinamento e não se responsabiliza por atos, condutas ou omissões de alunos, instrutores ou academias, dentro ou fora das aulas, como o comportamento de um professor ou de outro aluno, nem pela qualidade ou pelo resultado das atividades. Cada um responde diretamente pelos seus atos."
     },
     {
       title: "6. Saúde e segurança",
-      text: "A prática de artes marciais e de atividades físicas envolve riscos. O aluno declara possuir condições de saúde compatíveis com a atividade, recomenda-se avaliação médica prévia, e as orientações dos instrutores devem ser seguidas durante as aulas."
+      text: "A prática de artes marciais e de atividades físicas envolve riscos. O aluno declara possuir condições de saúde compatíveis com a atividade, recomenda-se avaliação médica prévia, e as orientações dos instrutores devem ser seguidas durante as aulas. O FightPass não realiza nenhum tipo de avaliação médica ou de condições de saúde, que ficam a cargo do próprio usuário e da academia (Plano DOJO) em que ele treina."
     },
     {
       title: "7. Coleta e uso de dados",
-      text: "São tratados dados pessoais como nome completo, e-mail, CPF ou CNPJ, telefone e foto de perfil (quando informada); dados das academias, como nome, endereço e modalidades; dados de uso da plataforma, como agendamentos, presenças, avaliações, planos e pagamentos simulados; e dados técnicos, como endereço IP e navegador, registrados no momento do aceite dos termos. Essas informações são utilizadas para criar e proteger a conta, localizar academias no mapa, gerenciar planos, controlar acesso e presença, gerar indicadores e repasses e melhorar a plataforma. O e-mail é usado apenas para mensagens do serviço, como códigos de acesso e redefinição de senha, e não para publicidade."
+      text: "Dados pessoais de quem usa a plataforma e a finalidade de cada um: nome completo, para identificar quem usa o serviço; e-mail, para a comunicação do serviço, como códigos de acesso e redefinição de senha, e nunca para publicidade; CPF, para confirmar que a pessoa existe e limitar o plano de teste de um dia a um por pessoa; e telefone, para contato sobre agendamentos e aulas. Esses dados são obrigatórios para criar a conta. A foto de perfil é opcional. A data de nascimento é usada apenas para conferir a maioridade e não é armazenada. A base legal para esses dados é a execução do contrato de uso da plataforma e, para a foto, o consentimento do usuário, que pode ser retirado a qualquer momento. A plataforma não coleta dados de gênero nem armazena o endereço IP ou o navegador do usuário no registro dos acessos e dos aceites. Dados das academias, como CNPJ, nome, endereço, e-mail e modalidades, são dados de pessoa jurídica, usados para localizar academias no mapa, gerenciar planos e repasses e identificar a instituição. Dados de uso da plataforma, como agendamentos, presenças, avaliações, planos e pagamentos simulados, são usados para controlar acesso e presença, gerar indicadores e repasses e melhorar a plataforma."
     },
     {
       title: "8. Compartilhamento e segurança",
-      text: "Os dados são compartilhados somente para as finalidades da plataforma: com a academia vinculada ao aluno, para controle de acesso e acompanhamento; com os serviços de hospedagem, banco de dados e envio de e-mail que operam a plataforma; com o serviço hCaptcha, para a verificação de acesso; com o serviço ViaCEP, para completar endereços; e com autoridades competentes, quando exigido por lei. Os dados pessoais não são vendidos. A plataforma adota senhas armazenadas de forma criptografada, comunicação protegida por HTTPS, autenticação com código enviado por e-mail, controle de acesso por perfil e sessões com validade limitada."
+      text: "Os dados são compartilhados somente para as finalidades da plataforma: com a academia vinculada ao aluno, que recebe apenas o nome, o e-mail, o telefone e o CPF, necessários para o controle de acesso e o acompanhamento, e não tem acesso ao histórico do aluno em outras academias; com os serviços de hospedagem em nuvem, banco de dados e envio de e-mail que operam a plataforma; com o serviço hCaptcha, que apenas verifica se o acesso é de uma pessoa e não recebe nome, e-mail, CPF nem telefone; com o serviço ViaCEP, para completar endereços; e com autoridades competentes, quando exigido por lei. Os dados pessoais não são vendidos, nem cedidos para publicidade ou mala direta. A plataforma adota senhas armazenadas de forma criptografada, comunicação protegida por HTTPS, autenticação com código enviado por e-mail, controle de acesso por perfil e sessões com validade limitada."
     },
     {
       title: "9. Direitos do titular",
-      text: "De acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o titular pode confirmar a existência de tratamento, acessar seus dados, corrigir informações inexatas, solicitar anonimização ou eliminação, obter portabilidade, revogar consentimentos e ser informado sobre os compartilhamentos. Para exercer esses direitos, utilize a página “Ajuda”, disponível no menu da própria plataforma após o login."
+      text: "De acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o titular pode confirmar a existência de tratamento, acessar seus dados, corrigir informações inexatas, solicitar anonimização ou eliminação, obter portabilidade, revogar consentimentos e ser informado sobre os compartilhamentos. O titular pode ainda pedir o bloqueio dos seus dados, que ficam guardados, mas inativos: não são tratados nem compartilhados, e a conta deixa de receber mensagens. Isso é diferente da eliminação, que apaga os dados por completo, e o acesso volta a ser liberado se o titular pedir e confirmar a reativação por e-mail. Para exercer esses direitos, utilize a página “Ajuda”, disponível no menu da própria plataforma após o login, ou escreva ao encarregado de dados (DPO) pelo e-mail "+CONTACT_EMAIL+"."
     },
     {
       title: "10. Retenção de dados",
@@ -64,7 +67,7 @@ const CURRENT_TERMS = {
     },
     {
       title: "15. Suporte e resolução de conflitos",
-      text: "Para dúvidas, problemas de acesso ou reclamações, o usuário pode utilizar as páginas “Ajuda” e “Reclame aqui”, disponíveis no menu da própria plataforma após o login. Em caso de disputa, busca-se primeiro a solução por meios extrajudiciais, e, sem sucesso, as partes podem recorrer ao Poder Judiciário nos termos do item 16."
+      text: "Há dois canais dentro da plataforma, disponíveis no menu após o login. A página “Ajuda” serve para tirar dúvidas e pedir auxílio, e a mensagem é enviada ao time do FightPass. A página “Reclame aqui” serve para registrar reclamações, por exemplo sobre uma academia, um instrutor ou uma conduta inadequada; a mensagem é recebida pelo FightPass, que a analisa e, quando o assunto envolve uma academia, pode encaminhá-la à instituição envolvida para a solução do caso. As respostas aparecem em “Meus chamados”. Além disso, o usuário pode escrever ao encarregado de dados (DPO) e ao atendimento do FightPass pelo e-mail "+CONTACT_EMAIL+". Em caso de disputa, busca-se primeiro a solução por meios extrajudiciais, e, sem sucesso, as partes podem recorrer ao Poder Judiciário nos termos do item 16."
     },
     {
       title: "16. Legislação aplicável e foro",
@@ -121,7 +124,8 @@ async function recordTermsAcceptance({
        accepted_at = VALUES(accepted_at),
        ip_address = VALUES(ip_address),
        user_agent = VALUES(user_agent)`,
-    [userId, version, origin, ipAddress, userAgent ? String(userAgent).slice(0, 255) : null]
+    // O IP e o navegador deixaram de ser gravados (minimização de dados, LGPD).
+    [userId, version, origin, null, null]
   );
 
   if (result.insertId) {

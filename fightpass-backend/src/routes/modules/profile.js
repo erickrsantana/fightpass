@@ -10,6 +10,7 @@ const {
   comparePassword,
   hashPassword
 } = require("../../lib/http");
+const { noProfanity } = require("../../lib/profanity");
 const { auditLog, getUserInstitutions } = require("../../lib/business");
 
 const router = express.Router();
@@ -45,7 +46,7 @@ router.put(
   "/",
   auth(),
   [
-    body("name").optional().trim().isLength({ min: 3 }).withMessage("Nome inválido"),
+    body("name").optional().trim().isLength({ min: 3 }).withMessage("Nome inválido").bail().custom(noProfanity),
     body("phone").optional().trim().isLength({ min: 10 }).withMessage("Telefone inválido"),
     body("document").optional().trim().isLength({ min: 11 }).withMessage("Documento inválido"),
     body("avatarUrl")

@@ -2,6 +2,7 @@ const express = require("express");
 const { body, param } = require("express-validator");
 const db = require("../../database/connection");
 const { asyncHandler, created, success, validateRequest, auth, ApiError } = require("../../lib/http");
+const { noProfanity } = require("../../lib/profanity");
 const {
   auditLog,
   ensureInstitutionAccess,
@@ -122,9 +123,9 @@ router.post(
   [
     body("institutionId").isInt({ min: 1 }).withMessage("Instituição inválida"),
     body("modalityId").optional({ nullable: true, checkFalsy: true }).isInt({ min: 1 }).withMessage("Modalidade inválida"),
-    body("modalityName").optional({ nullable: true }).trim().isLength({ max: 100 }).withMessage("Nome da modalidade muito longo"),
+    body("modalityName").optional({ nullable: true }).trim().isLength({ max: 100 }).withMessage("Nome da modalidade muito longo").bail().custom(noProfanity),
     body("instructorId").optional({ nullable: true, checkFalsy: true }).isInt({ min: 1 }).withMessage("Instrutor inválido"),
-    body("title").trim().notEmpty().withMessage("Título obrigatório"),
+    body("title").trim().notEmpty().withMessage("Título obrigatório").bail().custom(noProfanity),
     body("dayOfWeek").isInt({ min: 0, max: 6 }).withMessage("Dia da semana inválido"),
     body("startTime").matches(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/).withMessage("Horário inicial inválido"),
     body("endTime").matches(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/).withMessage("Horário final inválido"),
@@ -210,8 +211,8 @@ router.put(
     param("id").isInt({ min: 1 }).withMessage("Turma inválida"),
     body("modalityId").isInt({ min: 1 }).withMessage("Modalidade inválida"),
     body("instructorId").optional({ nullable: true, checkFalsy: true }).isInt({ min: 1 }).withMessage("Instrutor inválido"),
-    body("title").trim().notEmpty().withMessage("Título obrigatório"),
-    body("description").optional({ nullable: true }).trim(),
+    body("title").trim().notEmpty().withMessage("Título obrigatório").bail().custom(noProfanity),
+    body("description").optional({ nullable: true }).trim().custom(noProfanity),
     body("capacity").isInt({ min: 1 }).withMessage("Capacidade inválida"),
     body("status").optional().isIn(["active", "inactive"]).withMessage("Status inválido")
   ],

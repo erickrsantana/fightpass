@@ -16,6 +16,7 @@ const {
 const env = require("../../config/env");
 const { createLoginThrottle } = require("../../lib/security");
 const { captchaGuard } = require("../../lib/captcha");
+const { noProfanity } = require("../../lib/profanity");
 const {
   issueVerificationCode,
   sendCode,
@@ -123,7 +124,9 @@ router.post(
           throw new Error("Informe o nome completo (nome e sobrenome)");
         }
         return true;
-      }),
+      })
+      .bail()
+      .custom(noProfanity),
     body("phone").custom((value) => {
       const digits = onlyDigits(value || "");
       if (digits.length < 10 || digits.length > 11) {
@@ -175,7 +178,9 @@ router.post(
       .if(body("accountType").equals("institution_admin"))
       .trim()
       .isLength({ min: 3 })
-      .withMessage("Informe o nome da academia"),
+      .withMessage("Informe o nome da academia")
+      .bail()
+      .custom(noProfanity),
     body("zipCode")
       .if(body("accountType").equals("institution_admin"))
       .custom((value) => onlyDigits(value).length === 8)

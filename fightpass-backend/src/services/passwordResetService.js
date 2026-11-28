@@ -30,8 +30,8 @@ async function requestPasswordReset(user, metadata = {}) {
       user.email,
       tokenHash,
       expiresAt,
-      metadata.ip || null,
-      metadata.userAgent || null
+      null,
+      null
     ]
   );
 

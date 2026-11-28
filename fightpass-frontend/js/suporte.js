@@ -24,16 +24,26 @@
       ["Como vejo meu financeiro?", "Na tela Financeiro, com o repasse e a taxa da plataforma."]
     ],
     platform_admin: [
-      ["Como respondo um chamado?", "Abra o chamado, escreva a resposta, escolha o status e salve. O usuário vê a resposta na própria conta."],
+      ["Como respondo um chamado?", "Escreva a resposta no chamado, escolha o status e clique em Enviar resposta. O usuário vê na própria conta e pode responder de volta; se ele responder, o chamado volta para Aberto."],
       ["Como altero o valor de um plano?", "Em Planos, clique em Editar. Marque a opção de aplicar a todos para atualizar também quem já usa o plano."]
     ]
   };
+
+  const CONTACT_EMAIL = "erick.meiji2004@gmail.com";
+  const PRIVACY_FAQ = [
+    ["Como peço o bloqueio ou a eliminação dos meus dados?", "Envie uma mensagem em Ajuda pedindo o bloqueio (os dados ficam guardados, mas inativos e sem compartilhamento) ou a eliminação (os dados são apagados por completo)."],
+    ["Com quem falo sobre meus dados pessoais?", `Com o encarregado de dados (DPO) do FightPass, pelo e-mail ${CONTACT_EMAIL} ou pela página Ajuda.`]
+  ];
 
   const KIND_LABELS = { reclamacao: "Reclame aqui", ajuda: "Ajuda" };
   const STATUS_LABELS = { open: "Aberto", in_progress: "Em andamento", resolved: "Resolvido" };
 
   let user = null;
   let tab = "reclame";
+
+  function normalize(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
 
   function $(selector) {
     return document.querySelector(selector);
@@ -81,25 +91,45 @@
   }
 
   // ---------- usuario comum ----------
+  function thread(ticket, viewerIsAdmin) {
+    const list = ticket.messages || [];
+    if (!list.length) return `<p class="muted-note">Ainda sem resposta.</p>`;
+    return `<div class="ticket-thread">${list.map((m) => {
+      const fromPlatform = m.author_type === "platform";
+      const who = fromPlatform ? "FightPass" : (viewerIsAdmin ? (ticket.user_name || "Usuário") : "Você");
+      return `<div class="ticket-msg ${fromPlatform ? "from-platform" : "from-user"}"><strong>${esc(who)}</strong><p>${esc(m.message)}</p><small>${esc(dateTime(m.created_at))}</small></div>`;
+    }).join("")}</div>`;
+  }
+
   function ticketCard(ticket) {
     return `
-      <article class="ticket">
+      <article class="ticket" data-ticket="${ticket.id}">
         <div class="ticket-head">
           <strong>${esc(ticket.subject)}</strong>
           ${statusTag(ticket.status)}
         </div>
-        <small>${esc(KIND_LABELS[ticket.kind])} &middot; ${esc(ticket.category || "outro")} &middot; ${esc(dateTime(ticket.created_at))}</small>
+        <small>${esc(KIND_LABELS[normalize(ticket.kind)] || ticket.kind)} &middot; ${esc(ticket.category || "outro")} &middot; ${esc(dateTime(ticket.created_at))}</small>
         <p>${esc(ticket.message)}</p>
-        ${ticket.response ? `<div class="ticket-response"><strong>Resposta do FightPass</strong><p>${esc(ticket.response)}</p><small>${esc(dateTime(ticket.responded_at))}</small></div>` : `<p class="muted-note">Ainda sem resposta.</p>`}
+        ${thread(ticket, false)}
+        <div class="ticket-reply">
+          <textarea class="input-field" rows="2" maxlength="2000" placeholder="Escreva uma mensagem para o FightPass"></textarea>
+          <div class="ticket-actions">
+            <button type="button" class="btn-primary" data-user-reply="${ticket.id}" style="width:auto; padding:10px 24px;">Enviar mensagem</button>
+          </div>
+        </div>
       </article>`;
   }
 
   async function renderUserView() {
     const kind = kindOfTab();
-    const faq = (FAQ[user.role] || FAQ.student).map(([q, a]) => `
+    const faq = (FAQ[user.role] || FAQ.student).concat(PRIVACY_FAQ).map(([q, a]) => `
       <details class="faq-item"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 
+    const intro = kind === "ajuda"
+      ? "A Ajuda serve para tirar dúvidas e pedir auxílio. A sua mensagem é enviada ao time do FightPass, que responde por aqui."
+      : "O Reclame aqui serve para registrar reclamações, por exemplo sobre uma academia, um instrutor ou uma conduta inadequada. A mensagem é recebida pelo FightPass, que a analisa e, quando envolve uma academia, pode encaminhá-la à instituição. Você acompanha a resposta em Meus chamados.";
     $("#support-content").innerHTML = `
+      <section class="card-white" style="margin-top:20px;"><p class="muted-note">${esc(intro)}</p></section>
       ${kind === "ajuda" ? `<section class="card-white" style="margin-top:20px;"><h2>Perguntas frequentes</h2>${faq}</section>` : ""}
       <section class="card-white" style="margin-top:20px;">
         <h2>${kind === "ajuda" ? "Pedir ajuda" : "Nova reclamação"}</h2>
@@ -150,7 +180,7 @@
   async function loadMine() {
     try {
       const response = await api.request("/support/mine");
-      const tickets = response.data.filter((t) => t.kind === kindOfTab());
+      const tickets = response.data.filter((t) => normalize(t.kind) === normalize(kindOfTab()));
       $("#support-mine").innerHTML = tickets.length ? tickets.map(ticketCard).join("") : `<div class="empty-state">Nenhum chamado ainda.</div>`;
     } catch (error) {
       $("#support-mine").innerHTML = `<div class="state-message error">${esc(error.message)}</div>`;
@@ -196,13 +226,14 @@
           </div>
           <small>${esc(t.user_name)} (${esc(api.roleLabel(t.user_role))}) &middot; ${esc(t.user_email)} &middot; ${esc(t.category || "outro")} &middot; ${esc(dateTime(t.created_at))}</small>
           <p>${esc(t.message)}</p>
+          ${thread(t, true)}
           <div class="ticket-reply">
-            <textarea class="input-field" rows="3" maxlength="2000" placeholder="Escreva a resposta">${esc(t.response || "")}</textarea>
+            <textarea class="input-field" rows="3" maxlength="2000" placeholder="Escreva a resposta ao usuário"></textarea>
             <div class="ticket-actions">
-              <select class="input-field">
+              <select class="input-field" aria-label="Status do chamado">
                 ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${t.status === v ? "selected" : ""}>${l}</option>`).join("")}
               </select>
-              <button type="button" class="btn-primary" data-save="${t.id}" style="width:auto; padding:10px 24px;">Salvar</button>
+              <button type="button" class="btn-primary" data-save="${t.id}" style="width:auto; padding:10px 24px;">Enviar resposta</button>
             </div>
           </div>
         </article>`).join("");
@@ -213,15 +244,32 @@
 
   async function saveTicket(button) {
     const card = button.closest("[data-ticket]");
-    showMessage("Salvando...", "loading");
+    const text = card.querySelector("textarea").value.trim();
+    const status = card.querySelector("select").value;
+    showMessage("Enviando...", "loading");
+    button.disabled = true;
     try {
-      await api.request(`/support/${card.dataset.ticket}`, {
-        method: "PUT",
-        body: { status: card.querySelector("select").value, response: card.querySelector("textarea").value }
-      });
-      showMessage("Chamado atualizado.", "success");
-      loadInbox();
+      await api.request(`/support/${card.dataset.ticket}`, { method: "PUT", body: { status, response: text } });
+      showMessage(text ? "Resposta enviada. O usuário já vê na conta dele." : "Status atualizado.", "success");
+      await loadInbox();
     } catch (error) {
+      button.disabled = false;
+      showMessage(error.message, "error");
+    }
+  }
+
+  async function userReply(button) {
+    const card = button.closest("[data-ticket]");
+    const text = card.querySelector("textarea").value.trim();
+    if (text.length < 2) { showMessage("Escreva a mensagem antes de enviar.", "error"); return; }
+    showMessage("Enviando...", "loading");
+    button.disabled = true;
+    try {
+      await api.request(`/support/${card.dataset.ticket}/messages`, { method: "POST", body: { message: text } });
+      showMessage("Mensagem enviada ao FightPass.", "success");
+      await loadMine();
+    } catch (error) {
+      button.disabled = false;
       showMessage(error.message, "error");
     }
   }
@@ -248,6 +296,8 @@
     $("#support-content").addEventListener("click", (event) => {
       const save = event.target.closest("[data-save]");
       if (save) saveTicket(save);
+      const reply = event.target.closest("[data-user-reply]");
+      if (reply) userReply(reply);
     });
     render();
   }

@@ -2,6 +2,7 @@ const express = require("express");
 const { body } = require("express-validator");
 const db = require("../../database/connection");
 const { asyncHandler, success, created, validateRequest, auth, ApiError } = require("../../lib/http");
+const { noProfanity } = require("../../lib/profanity");
 const {
   auditLog,
   ensureInstitutionAccess,
@@ -39,7 +40,7 @@ router.post(
     body("institutionId").isInt({ min: 1 }).withMessage("Instituição inválida"),
     body("modalityId").isInt({ min: 1 }).withMessage("Modalidade inválida"),
     body("score").isFloat({ min: 0, max: 10 }).withMessage("Nota inválida"),
-    body("comment").optional().trim().isLength({ max: 1000 }).withMessage("Comentário muito longo")
+    body("comment").optional().trim().isLength({ max: 1000 }).withMessage("Comentário muito longo").bail().custom(noProfanity)
   ],
   validateRequest,
   asyncHandler(async (req, res) => {

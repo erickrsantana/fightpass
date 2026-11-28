@@ -967,3 +967,27 @@ body.modal-open { overflow: hidden; }
 .tree-lesson { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 6px; border-bottom: 1px solid #F1F5F9; }
 .tree-lesson .tree-date { font-weight: 700; min-width: 90px; }
 .tree-lesson .btn-cancel { margin-left: auto; }
+
+.site-footer {
+    clear: both;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    background: #0B0E14;
+    color: #CBD5E1;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 18px 16px;
+    margin-top: 32px;
+}
+
+.site-footer p { margin: 2px 0; }
+
+/* Conversa do chamado */
+#support-message:not([hidden]) { position: sticky; top: 8px; z-index: 30; box-shadow: 0 4px 14px rgba(15,23,42,.12); }
+.ticket-thread { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.ticket-msg { padding: 10px 12px; border-radius: 8px; }
+.ticket-msg p { margin: 4px 0; white-space: pre-wrap; }
+.ticket-msg.from-platform { background: #F0FDF4; border-left: 4px solid #22C55E; }
+.ticket-msg.from-user { background: #EFF6FF; border-left: 4px solid #3B82F6; }
+.ticket-reply { margin-top: 10px; }

@@ -15,7 +15,7 @@ async function issueVerificationCode(user, metadata = {}, connection = null) {
   await executor(
     `INSERT INTO email_verification_codes (user_id, email, code_hash, expires_at, request_ip)
      VALUES (?, ?, ?, ?, ?)`,
-    [user.id, user.email, hashVerificationCode(code, user.id, env.jwt.secret), expiresAt, metadata.ip || null]
+    [user.id, user.email, hashVerificationCode(code, user.id, env.jwt.secret), expiresAt, null]
   );
   return code;
 }
