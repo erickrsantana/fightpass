@@ -158,9 +158,14 @@
 
         <div class="card-white" style="padding: 30px;" data-admin-only>
             <h2 style="font-size: 18px; margin-bottom: 20px; color: #1E293B;">Lista de alunos</h2>
+            <div class="input-group" style="max-width: 360px;">
+                <label for="student-search">Buscar aluno por ID, nome ou e-mail</label>
+                <input id="student-search" type="search" class="input-field" placeholder="Ex.: 25 ou Maria" autocomplete="off">
+            </div>
             <table>
                 <thead>
                     <tr>
+                        <th>ID</th>
                         <th>Aluno</th>
                         <th>Modalidade</th>
                         <th>Status</th>

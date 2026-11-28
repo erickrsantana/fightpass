@@ -1173,6 +1173,7 @@
         const profile = response.data;
         $("#profile-name").value = profile.name || "";
         $("#profile-email").value = profile.email || "";
+        if ($("#profile-user-id")) $("#profile-user-id").value = profile.id || "";
         $("#profile-phone").value = profile.phone || "";
         if ($("#profile-avatar-url")) $("#profile-avatar-url").value = profile.avatar_url || profile.avatarUrl || "";
         $("#profile-document").value = profile.document || "";
@@ -1471,12 +1472,13 @@
       }
 
       if (!selected) {
-        attendanceTable.innerHTML = `<tr><td colspan="3">${modalities.length ? "Toque em um horário para ver os alunos." : "Nenhuma aula agendada para a data selecionada."}</td></tr>`;
+        attendanceTable.innerHTML = `<tr><td colspan="4">${modalities.length ? "Toque em um horário para ver os alunos." : "Nenhuma aula agendada para a data selecionada."}</td></tr>`;
         return;
       }
 
       attendanceTable.innerHTML = selected.items.length ? selected.items.map((item) => `
         <tr>
+          <td>${html(item.student_id)}</td>
           <td>${html(item.student_name)}</td>
           <td>${html(api.statusLabel(item.attendance_status || "pending"))}</td>
           <td>
@@ -1486,7 +1488,7 @@
             </div>
           </td>
         </tr>
-      `).join("") : `<tr><td colspan="3">Nenhum aluno agendado neste horário.</td></tr>`;
+      `).join("") : `<tr><td colspan="4">Nenhum aluno agendado neste horário.</td></tr>`;
     }
 
     async function loadRoster() {
@@ -1577,8 +1579,19 @@
         setText("#attendance-rate", `${dashboard.data.attendance_rate ?? 0}%`);
         setText("#risk-rate", `${dashboard.data.dropout_risk_rate ?? 0}%`);
       }
-      tbody.innerHTML = students.data.length ? students.data.map((student) => `
+      const allStudents = students.data;
+      const searchBox = $("#student-search");
+      const renderStudents = () => {
+        const term = (searchBox ? searchBox.value : "").trim().replace(/^#/, "").toLowerCase();
+        const list = term
+          ? allStudents.filter((student) =>
+              String(student.id) === term ||
+              String(student.name || "").toLowerCase().includes(term) ||
+              String(student.email || "").toLowerCase().includes(term))
+          : allStudents;
+        tbody.innerHTML = list.length ? list.map((student) => `
         <tr>
+          <td>${html(student.id)}</td>
           <td>${html(student.name)}</td>
           <td>${html(student.modality_name)}</td>
           <td>${html(api.statusLabel(student.enrollment_status))}</td>
@@ -1586,7 +1599,10 @@
             ${isAdmin ? `<a href="perfil-aluno.html?id=${student.id}">Ver perfil</a><a href="avaliar-aluno.html?id=${student.id}" style="margin-left: 12px;">Avaliar</a>` : "Aluno ativo"}
           </td>
         </tr>
-      `).join("") : `<tr><td colspan="4">Nenhum aluno ativo encontrado.</td></tr>`;
+      `).join("") : `<tr><td colspan="5">${term ? "Nenhum aluno encontrado para essa busca." : "Nenhum aluno ativo encontrado."}</td></tr>`;
+      };
+      renderStudents();
+      if (searchBox) searchBox.addEventListener("input", renderStudents);
       await loadDojoData();
       await loadRoster();
       setMessage("#management-message", "", "info");
@@ -1831,12 +1847,13 @@
         : "";
 
       if (!selected) {
-        attendanceTable.innerHTML = `<tr><td colspan="3">Toque em um horário para ver os alunos.</td></tr>`;
+        attendanceTable.innerHTML = `<tr><td colspan="4">Toque em um horário para ver os alunos.</td></tr>`;
         return;
       }
 
       attendanceTable.innerHTML = selected.items.length ? selected.items.map((item) => `
         <tr>
+          <td>${html(item.student_id)}</td>
           <td>${html(item.student_name)}</td>
           <td>${html(api.statusLabel(item.attendance_status || "pending"))}</td>
           <td>
@@ -1846,7 +1863,7 @@
             </div>
           </td>
         </tr>
-      `).join("") : `<tr><td colspan="3">Nenhum aluno agendado neste horário.</td></tr>`;
+      `).join("") : `<tr><td colspan="4">Nenhum aluno agendado neste horário.</td></tr>`;
     }
 
     async function loadRoster() {
@@ -2000,6 +2017,7 @@
         api.request(`/students/${studentId}/evaluations`)
       ]);
       setText("#student-name", profile.data.name);
+      setText("#student-id-label", `ID do aluno: ${studentId}`);
       setText("#student-modality", profile.data.modality_name || "-");
       setText("#student-attendance", `${profile.data.attendance_rate ?? 0}%`);
       setText("#student-score", profile.data.average_score ?? 0);
@@ -2050,9 +2068,20 @@
     try {
       const response = await api.request(`/institutions/${institutionId}/students`);
       students = response.data;
-      studentSelect.innerHTML = students.map((student) => `
-        <option value="${student.id}" ${String(student.id) === selectedId ? "selected" : ""}>${html(student.name)}</option>
+      const filterInput = $("#student-filter");
+      const fillOptions = () => {
+        const term = (filterInput ? filterInput.value : "").trim().replace(/^#/, "").toLowerCase();
+        const current = studentSelect.value || selectedId;
+        const list = term
+          ? students.filter((student) => String(student.id) === term || String(student.name || "").toLowerCase().includes(term))
+          : students;
+        studentSelect.innerHTML = list.map((student) => `
+        <option value="${student.id}" ${String(student.id) === String(current) ? "selected" : ""}>#${html(student.id)} - ${html(student.name)}</option>
       `).join("");
+        syncStudent();
+      };
+      fillOptions();
+      if (filterInput) filterInput.addEventListener("input", fillOptions);
       syncStudent();
       setMessage("#evaluation-message", students.length ? "" : "Nenhum aluno disponível para avaliação.", students.length ? "info" : "error");
     } catch (error) {
