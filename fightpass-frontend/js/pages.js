@@ -1349,7 +1349,7 @@
         subscriptionPanel.hidden = true;
         return;
       }
-      const price = formatCurrency(subscription.price_cents || subscription.monthly_fee_cents || 6900);
+      const price = formatCurrency(subscription.price_cents || subscription.monthly_fee_cents || 25000);
       const isActive = subscription.status === "active";
       subscriptionPanel.innerHTML = `
         <h2 style="font-size:18px; margin-bottom:8px;">Plano DOJO</h2>

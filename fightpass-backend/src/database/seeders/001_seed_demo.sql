@@ -25,7 +25,7 @@ INSERT IGNORE INTO institutions (id, owner_user_id, name, legal_document, email,
   (1, 1, 'Dojo Sakura', '12.345.678/0001-90', 'contato@dojosakura.com', '(11) 3000-2000', 'Academia especializada em artes marciais tradicionais e modernas.', 'active');
 
 INSERT INTO platform_plans (id, code, name, description, price_cents, audience, duration_days, is_active) VALUES
-  (1, 'dojo_monthly', 'Plano DOJO', 'Mensalidade para academias parceiras publicarem e gerenciarem aulas no FightPass.', 6900, 'dojo', 30, 1)
+  (1, 'dojo_monthly', 'Plano DOJO', 'Mensalidade para academias parceiras publicarem e gerenciarem aulas no FightPass.', 25000, 'dojo', 30, 1)
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   description = VALUES(description),
@@ -35,10 +35,10 @@ ON DUPLICATE KEY UPDATE
   is_active = VALUES(is_active);
 
 INSERT IGNORE INTO institution_platform_subscriptions (id, institution_id, plan_id, monthly_fee_cents, status, starts_at, next_billing_at, paid_until) VALUES
-  (1, 1, 1, 6900, 'inactive', '2026-01-01', NULL, NULL);
+  (1, 1, 1, 25000, 'inactive', '2026-01-01', NULL, NULL);
 
 UPDATE institution_platform_subscriptions
-SET plan_id = 1, monthly_fee_cents = 6900, status = 'inactive', next_billing_at = NULL, paid_until = NULL
+SET plan_id = 1, monthly_fee_cents = 25000, status = 'inactive', next_billing_at = NULL, paid_until = NULL
 WHERE id = 1;
 
 INSERT IGNORE INTO addresses
@@ -131,7 +131,7 @@ UPDATE access_plans
 SET code = 'bronze',
     name = 'Plano Bronze',
     description = 'Plano de entrada para treinar algumas vezes no mes.',
-    price_cents = 2990,
+    price_cents = 7990,
     session_limit = 4,
     duration_days = 30,
     features_json = JSON_ARRAY('4 treinos por mes', 'Agendamento pelo aplicativo', 'Check-in por QR Code', 'Acesso ao mapa de academias'),
@@ -142,7 +142,7 @@ UPDATE access_plans
 SET code = 'prata',
     name = 'Plano Prata',
     description = 'Mais flexibilidade para quem treina toda semana.',
-    price_cents = 4990,
+    price_cents = 12990,
     session_limit = 8,
     duration_days = 30,
     features_json = JSON_ARRAY('8 treinos por mes', 'Tudo do Bronze', 'Cancelamento de aulas pelo app', 'Alertas de vencimento do plano'),
@@ -153,7 +153,7 @@ UPDATE access_plans
 SET code = 'ouro',
     name = 'Plano Ouro',
     description = 'Plano completo para rotina frequente de treinos.',
-    price_cents = 6990,
+    price_cents = 17990,
     session_limit = 12,
     duration_days = 30,
     features_json = JSON_ARRAY('12 treinos por mes', 'Tudo do Prata', 'Prioridade em turmas com poucas vagas', 'Historico completo de aulas'),
@@ -161,7 +161,7 @@ SET code = 'ouro',
 WHERE id = 4;
 
 INSERT INTO access_plans (id, code, name, description, price_cents, session_limit, duration_days, features_json, is_active)
-VALUES (5, 'diamante', 'Plano Diamante', 'Treinos ilimitados para alunos com rotina intensa.', 9990, NULL, 30, JSON_ARRAY('Treinos ilimitados', 'Tudo do Ouro', 'Melhor custo por treino', 'Acesso amplo as academias parceiras'), 1)
+VALUES (5, 'diamante', 'Plano Diamante', 'Treinos ilimitados para alunos com rotina intensa.', 24990, NULL, 30, JSON_ARRAY('Treinos ilimitados', 'Tudo do Ouro', 'Melhor custo por treino', 'Acesso amplo as academias parceiras'), 1)
 ON DUPLICATE KEY UPDATE
   code = VALUES(code),
   name = VALUES(name),
@@ -243,12 +243,12 @@ INSERT IGNORE INTO institution_modality (institution_id, modality_id) VALUES
   (7, 4), (7, 6), (7, 7);
 
 INSERT IGNORE INTO institution_platform_subscriptions (institution_id, plan_id, monthly_fee_cents, status, starts_at, next_billing_at, paid_until, contract_accepted_at, contract_accepted_by) VALUES
-  (2, 1, 6900, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 4),
-  (3, 1, 6900, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 5),
-  (4, 1, 6900, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 6),
-  (5, 1, 6900, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 7),
-  (6, 1, 6900, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 8),
-  (7, 1, 6900, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 9);
+  (2, 1, 25000, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 4),
+  (3, 1, 25000, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 5),
+  (4, 1, 25000, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 6),
+  (5, 1, 25000, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 7),
+  (6, 1, 25000, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 8),
+  (7, 1, 25000, 'active', '2026-01-01', '2026-06-30', '2026-06-30', NOW(), 9);
 
 INSERT IGNORE INTO classes (id, institution_id, modality_id, title, description, capacity, status) VALUES
   (3, 1, 3, 'Judo Segunda', 'Aula de judo para fundamentos e quedas seguras.', 20, 'active'),
