@@ -575,6 +575,8 @@
         attribution: "&copy; OpenStreetMap"
       }).addTo(map);
       markerLayer = L.layerGroup().addTo(map);
+      // O painel cresce junto com a lista de academias: o mapa recalcula o tamanho para nao ficar cortado.
+      if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe(mapElement);
     }
 
     async function loadInstitutionDetails(institutionId) {
@@ -642,7 +644,10 @@
         map.setView([-23.55052, -46.633308], 12);
       }
       // Garante que o Leaflet recalcule o tamanho do container depois do layout.
-      setTimeout(() => map.invalidateSize(), 0);
+      setTimeout(() => {
+        map.invalidateSize();
+        if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+      }, 0);
     }
 
     async function loadInstitutions() {
