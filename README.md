@@ -21,6 +21,14 @@ O projeto foi desenvolvido utilizando as seguintes tecnologias:
 * **hCaptcha**: verificação "Sou humano" em cadastro, login e recuperação de senha.
 * **Brevo**: envio de e-mails (código de verificação e recuperação de senha).
 
+## Como Avaliar a Aplicação no Ar
+
+1. Acesse https://fightpassfinal.vercel.app e clique em **Cadastrar**.
+2. Cadastre-se com um e-mail seu. O sistema envia um **código de 6 dígitos** para esse e-mail (validade de 15 minutos), pelo Brevo. Digite o código para concluir o cadastro. Em cada novo login, um novo código é enviado.
+3. Escolha o tipo de conta (aluno ou administrador de academia) para explorar os perfis.
+4. Na primeira abertura, a API pode levar de 30 a 60 segundos para responder, porque a hospedagem gratuita do Render fica em repouso quando não é usada.
+5. Os pagamentos são simulados (nenhum valor real é cobrado). As contas de demonstração da seção "Usuários de Demonstração" funcionam em instalação local, porque dependem de e-mails de teste.
+
 ## Aplicação no Ar
 
 * Frontend (Vercel): https://fightpassfinal.vercel.app
@@ -49,7 +57,7 @@ Antes de executar o projeto, é necessário ter instalado na máquina:
 ### 1. Clonar o repositório
 
 ```powershell
-git clone https://github.com/seu-usuario/fightpass.git
+git clone https://github.com/erickrsantana/fightpass.git
 cd fightpass
 ```
 
@@ -72,7 +80,8 @@ cd fightpass-backend
 Copie o arquivo de ambiente:
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item .env.example .env   # Windows (PowerShell)
+cp .env.example .env          # Linux ou macOS
 ```
 
 Configure as variáveis de ambiente no arquivo `.env`:
@@ -227,7 +236,7 @@ Com `PAYMENTS_MODE=simulation`, os pagamentos por Pix, boleto e cartão são fic
 
 ## Usuários de Demonstração
 
-Após executar o comando de seed, os usuários abaixo estarão disponíveis para testes.
+Após executar o comando de seed, os usuários abaixo estarão disponíveis para testes em instalação local (no ambiente publicado, o login exige o código enviado por e-mail).
 
 Todos utilizam a senha:
 
